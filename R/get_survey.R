@@ -1,4 +1,29 @@
 
+#' Query an AFSC GAP FOSS API endpoint and parse JSON
+#' @noRd
+fetch_foss_json <- function(url) {
+  res <- httr::GET(url = url)
+  if (httr::http_error(res)) {
+    stop(
+      sprintf(
+        "There was a problem with the AFSC GAP API request (HTTP %s %s); the API may be temporarily unavailable.",
+        httr::status_code(res),
+        httr::http_status(res)$reason
+      ),
+      call. = FALSE
+    )
+  }
+  tryCatch(
+    jsonlite::fromJSON(base::rawToChar(res$content)),
+    error = function(e) {
+      stop(
+        "There was a problem parsing the response from the AFSC GAP API; the API may be temporarily unavailable.",
+        call. = FALSE
+      )
+    }
+  )
+}
+
 #' Get data on AFSC survey hauls.
 #'
 #' @param survey Survey to return data for. Codes differ from the official GAP documentation:
@@ -44,11 +69,9 @@ get_hauldata <- function(survey = c("All", "EBS", "SEBS", "NBS", "EBS Slope", "A
 
     for (i in seq(0, 500000, 10000)){
 
-      ## query the API link
-      res <- httr::GET(url = paste0(api_link_haul, query[q], i, "&limit=10000"))
-
-      ## convert from JSON format
-      haul_data_i <- jsonlite::fromJSON(base::rawToChar(res$content))$items
+      ## query the API link and convert from JSON format
+      url <- paste0(api_link_haul, query[q], i, "&limit=10000")
+      haul_data_i <- fetch_foss_json(url)$items
 
       ## if there are no data, stop the loop
       if (is.null(nrow(haul_data_i))) break
@@ -80,11 +103,8 @@ get_species_codes <- function(sciname) {
 
   api_link_species <- 'https://apps-st.fisheries.noaa.gov/ods/foss/afsc_groundfish_survey_species/'
 
-  res <- httr::GET(url = paste0(api_link_species, "?offset=0&limit=10000"))
-
-  ## convert from JSON format
-  species_data <- jsonlite::fromJSON(base::rawToChar(res$content))
-  species_data <- species_data$items |> dplyr::select(-.data$links)
+  species_data <- fetch_foss_json(paste0(api_link_species, "?offset=0&limit=10000"))$items |>
+    dplyr::select(-.data$links)
 
   if (missing(sciname)) {
     return(species_data)
@@ -147,9 +167,7 @@ get_catch <- function(species_code, zero_expand = FALSE, haul_data, survey = c("
   for (i in seq(0, 500000, 10000)) {
 
     url <- paste0(api_link_catch, "?q={\"species_code\":", species_code, "}&offset=", i, "&limit=10000")
-    res <- httr::GET(url)
-
-    catch_data_i <- jsonlite::fromJSON(base::rawToChar(res$content))$items
+    catch_data_i <- fetch_foss_json(url)$items
 
     if (is.null(nrow(catch_data_i))) break
 
@@ -162,7 +180,7 @@ get_catch <- function(species_code, zero_expand = FALSE, haul_data, survey = c("
 
   if (!nrow(catch_data)) {
 
-    warning("No catch data: AFSC GAP API may be unavailable.")
+    warning("No catch data returned; this species may not be available on the AFSC GAP API (e.g., crab species).")
     return(data.frame())
 
   }
