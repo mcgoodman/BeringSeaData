@@ -2,16 +2,19 @@
 % Please edit documentation in R/spatial.R
 \name{get_bathymetry}
 \alias{get_bathymetry}
-\title{NOAA ETOPO 15-arcsecond digitial bedrock elevation model for the EBS}
+\title{NOAA ETOPO 2022 digital bedrock elevation model}
 \source{
 NOAA National Centers for Environmental Information. 2022: ETOPO 2022 15 Arc-Second Global Relief Model. NOAA National Centers for Environmental Information. \href{https://doi.org/10.25921/fd45-gt74}{doi.org/10.25921/fd45-gt74}
 }
 \usage{
-get_bathymetry()
+get_bathymetry(domain = c("EBS", "full"))
+}
+\arguments{
+\item{domain}{Either "EBS" (15-arcsecond resolution in WGS84 for the Eastern Bering Sea; default) or "full" (60-arcsecond ETOPO projected to the 1 km NAD83 / Alaska Albers (EPSG:3338) dbSEABED grid)}
 }
 \value{
 A "stars" object
 }
 \description{
-NOAA ETOPO 15-arcsecond digitial bedrock elevation model for the EBS
+NOAA ETOPO 2022 digital bedrock elevation model
 }

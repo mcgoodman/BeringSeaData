@@ -11,12 +11,18 @@ Richwine, K. A. et al. 2018. Surficial sediments of the eastern Bering Sea conti
 Smith, K. R and McConnaughey, R. A.; 1999: EBSSED database-Surficial sediments of the eastern Bering Sea continental shelf. NOAA National Centers for Environmental Information.
 }
 \usage{
-get_sediment(source = c("dbSEABED", "EBSSED"), type = c("surface", "points"))
+get_sediment(
+  source = c("dbSEABED", "EBSSED"),
+  type = c("surface", "points"),
+  surface_type = c("kriged", "inverse-distance")
+)
 }
 \arguments{
 \item{source}{"dbSEABED" or "EBSSED" (see details)}
 
 \item{type}{"surface" for pre-interpolated surface, or "points" for underlying data}
+
+\item{surface_type}{"kriged" (default) or "inverse-distance". Only applicable when \code{type = "surface"}; \code{"inverse-distance"} is only available for \code{source = "dbSEABED"}.}
 }
 \value{
 A "stars" object (if type = "surface") or "sf" object (if type = "points")
@@ -26,8 +32,7 @@ Maps of mean sediment grain size (on the Krumbein phi scale) from either the dbS
 (Jenkins et al. 2025) or the EBSSED database (Richwine et al. 2018).
 }
 \details{
-dbSEABED estimates are newer and based on data that include the NBS domain; NBS estimates from the EBSSED data are extrapolation. These are pre-processed files using inverse distance weighting for 
-dbSEABED or ordinary Kriging for EBSSED; all original point data (filtered to non-missing phi values) from dbSEABED and EBSSED are available as point data if a different interpolation method is preferred. 
+dbSEABED estimates are newer and based on data that include the NBS domain; NBS estimates from the EBSSED data are extrapolation. By default, both \code{dbSEABED} and \code{EBSSED} return ordinary-kriged surfaces. For \code{dbSEABED}, the kriged surface uses local ordinary kriging on 1 km aggregated points with a REML-estimated Matern covariance and a measurement-error nugget to smooth isolated hotspots from the original inverse-distance-weighted (IDW) product (see \code{data-raw/dbseabed_krige.R}). The original dbSEABED IDW surface, courtesy of Bob McConnaughey, remains available via \code{surface_type = "inverse-distance"}. All original point data (filtered to non-missing phi values) from dbSEABED and EBSSED are available via \code{type = "points"} if a different interpolation method is preferred.
 
 For further detail on dbSEABED fields, see documentation of the _grz_OtherParams_idw3d.gdb and the _xyPOINTS_FNLf_VectorData.gdb datasets from Jenkins et al. (2025).
 }

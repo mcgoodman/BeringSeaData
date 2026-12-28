@@ -30,12 +30,23 @@ test_that("get_ak_coast returns sf objects for medium and high resolution", {
 })
 
 test_that("get_bathymetry returns depth stars raster", {
-  bathy <- get_bathymetry()
+  bathy_default <- get_bathymetry()
+  bathy_ebs <- get_bathymetry("EBS")
+  bathy_full <- get_bathymetry("full")
+  db_surf <- suppressWarnings(suppressMessages(get_sediment("dbSEABED", "surface")))
 
-  expect_s3_class(bathy, "stars")
-  expect_equal(names(bathy), "depth_m")
-  expect_equal(length(dim(bathy)), 2L)
-  expect_false(is.na(sf::st_crs(bathy)))
+  expect_s3_class(bathy_default, "stars")
+  expect_s3_class(bathy_ebs, "stars")
+  expect_s3_class(bathy_full, "stars")
+  expect_equal(names(bathy_default), "depth_m")
+  expect_equal(names(bathy_full), "depth_m")
+  expect_equal(length(dim(bathy_default)), 2L)
+  expect_equal(length(dim(bathy_full)), 2L)
+  expect_equal(unname(dim(bathy_full)), c(2637L, 2308L))
+  expect_equal(bathy_default, bathy_ebs)
+  expect_equal(sf::st_crs(bathy_ebs)$epsg, 4326L)
+  expect_true(sf::st_crs(bathy_full) == sf::st_crs(db_surf))
+  expect_error(get_bathymetry("NBS"))
 })
 
 test_that("get_sediment returns surfaces and points for dbSEABED and EBSSED", {
@@ -58,6 +69,10 @@ test_that("get_sediment returns surfaces and points for dbSEABED and EBSSED", {
   expect_equal(length(dim(db_idw)), 2L)
 
   expect_equal(db_surf, db_krige)
+  expect_equal(dim(db_surf), dim(db_idw))
+  expect_true(sf::st_crs(db_surf) == sf::st_crs(db_idw))
+  expect_true(sf::st_crs(db_surf) == sf::st_crs(ebs_surf))
+  expect_gt(cor(as.vector(db_surf[[1]]), as.vector(db_idw[[1]]), use = "complete.obs"), 0.8)
   expect_lt(max(db_surf[[1]], na.rm = TRUE), 10)
   expect_gt(max(db_idw[[1]], na.rm = TRUE), 10)
 
