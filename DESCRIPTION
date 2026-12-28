@@ -24,8 +24,10 @@ Imports:
     tidync,
     jsonlite, 
     httr, 
-    stats
+    stats,
+    tools
 Suggests: 
-    testthat (>= 3.0.0)
+    testthat (>= 3.0.0),
+    FNN
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.0.0

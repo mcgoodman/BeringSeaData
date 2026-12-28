@@ -13,7 +13,7 @@ write_ncdf(roms, path, type = c("resampled", "native"), cellsize = 5000)
 
 \item{type}{"resampled" for object resampled to a regular UTM zone 2 grid, or "native" for original ROMS grid (currently only implemented for ROMS)}
 
-\item{cellsize}{cell size (in km) used for resampling}
+\item{cellsize}{cell size (in m) used for resampling}
 }
 \description{
 Save ROMS or MOM6 output as netcdf

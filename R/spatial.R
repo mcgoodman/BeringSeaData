@@ -35,8 +35,8 @@ get_ak_coast <- function(res = c("medium", "high")) {
   res <- match.arg(res)
 
   res |> switch(
-    high = sf::st_read(system.file(package = "BeringSeaData", "GIS", "Alaska_Shoreline", "ak_russia.shp")),
-    medium = sf::st_read(system.file(package = "BeringSeaData", "GIS", "Alaska_Shoreline", "ak_russia_medium.shp"))
+    high = sf::st_read(system.file(package = "BeringSeaData", "GIS", "Alaska_Shoreline", "ak_russia.shp"), quiet = TRUE),
+    medium = sf::st_read(system.file(package = "BeringSeaData", "GIS", "Alaska_Shoreline", "ak_russia_medium.shp"), quiet = TRUE)
   )
 
 }
