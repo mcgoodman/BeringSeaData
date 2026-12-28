@@ -1,6 +1,8 @@
 test_that(
   "NEP Regrid monthly querying works", {
 
+    skip_if_cefi_down()
+
     # Basic Querying works
     mom6 <- get_mom6(
       "sob",
@@ -29,7 +31,9 @@ test_that(
 )
 
 test_that("NEP Regrid daily frequency querying works", {
-  
+
+  skip_if_cefi_down()
+
   mom6_daily <- get_mom6(
     "tob",
     grid_type = "regrid",
@@ -45,6 +49,8 @@ test_that("NEP Regrid daily frequency querying works", {
 })
 
 test_that("NEP Raw querying works", {
+
+  skip_if_cefi_down()
 
   ebs_bbox <- sf::st_bbox(get_ebs_shapefile("EBS"))
   
@@ -64,6 +70,8 @@ test_that("NEP Raw querying works", {
 
 test_that("NWA Regrid monthly querying works", {
 
+  skip_if_cefi_down()
+
   nwa_bbox <- sf::st_bbox(c(xmin = -75, xmax = -70, ymin = 35, ymax = 40), crs = sf::st_crs(4326))
 
   mom6_nwa <- get_mom6(
@@ -80,6 +88,8 @@ test_that("NWA Regrid monthly querying works", {
 })
 
 test_that("NWA Raw monthly querying works", {
+
+  skip_if_cefi_down()
 
   nwa_bbox <- sf::st_bbox(c(xmin = -75, xmax = -70, ymin = 35, ymax = 40), crs = sf::st_crs(4326))
 
@@ -100,6 +110,13 @@ test_that(
   "Error checking works", {
 
     expect_error(
+      get_mom6(region = "NWA", experiment = "forecast"),
+      "not currently supported"
+    )
+
+    skip_if_cefi_down()
+
+    expect_error(
       get_mom6("temp_bottom5m", grid_type = "regrid", region = "NEP"),
       "specified variable not available"
     )
@@ -107,11 +124,6 @@ test_that(
     expect_error(
       get_mom6(start_date = as.Date("2040-01-01"), grid_type = "regrid", region = "NEP"),
       "Specified date range is invalid"
-    )
-
-    expect_error(
-      get_mom6(region = "NWA", experiment = "forecast"),
-      "not currently supported"
     )
 
   }
@@ -157,6 +169,8 @@ test_that("Empty OPeNDAP bands are caught", {
 
 test_that("Chunked retrieval works", {
 
+  skip_if_cefi_down()
+
   mom6_chunked <- get_mom6(
     "sob",
     grid_type = "regrid",
@@ -171,6 +185,8 @@ test_that("Chunked retrieval works", {
 })
 
 test_that("NA extent works", {
+
+  skip_if_cefi_down()
 
   mom6_full <- get_mom6(
     "sob",
